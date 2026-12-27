@@ -3,8 +3,8 @@ schema_version: 1
 
 context:
   name: CoolProp
-  version: "8.1.0"
-  sha256: 98135d3f2ff9b6141a7537082594da8eb816a2d1107428c4a6b5128073599206
+  version: "8.2.0"
+  sha256: 2d44d6451c8b0f11276648d774940bdfd39d10e47ba391bfdb1aec3321c8f336
 
 package:
   name: coolprop
