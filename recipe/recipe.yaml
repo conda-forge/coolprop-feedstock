@@ -3,8 +3,8 @@ schema_version: 1
 
 context:
   name: CoolProp
-  version: "8.1.0"
-  sha256: 98135d3f2ff9b6141a7537082594da8eb816a2d1107428c4a6b5128073599206
+  version: "8.2.0"
+  sha256: 2d44d6451c8b0f11276648d774940bdfd39d10e47ba391bfdb1aec3321c8f336
 
 package:
   name: coolprop
@@ -16,12 +16,9 @@ source:
     patches:
       - conda-dependencies.patch
   # External dependencies
-  # These sources/headers are not available as complete conda packages on every target platform.
-  - url: https://github.com/CoolProp/boost-headers/archive/bb87178a4c27171ed91bfa9f314c0a71a8abcb8f.tar.gz
-    sha256: 66626318b87e3fc01de723ef0463ccdf658d9caf9d0b962a6fa282ff2a63b741
-    target_directory: externals/boost-headers
-  - url: https://github.com/CoolProp/IF97/archive/50b6559a7dd91e5b88fd681b86ba52f221ef40c3.tar.gz
-    sha256: b977fad9dba7cb474ea82ad5415a25952373a0420ab1805a032ee671632d91fb
+  # These headers are not available as complete conda packages on every target platform.
+  - url: https://github.com/CoolProp/IF97/archive/dd880f91f6032a025324438c7404f71b73cffa59.tar.gz
+    sha256: da4e7c9280cf6bc43e0be9380ce8bd91c3f2f40b071837689b30a32b899d6733
     target_directory: externals/IF97
   - url: https://github.com/CoolProp/REFPROP-headers/archive/b4faab1b73911c32c4b69c526c7e92f74edb67de.zip
     sha256: a98351b3618e0f9f5dc95da219feaf55d029b5f5b961fdfb8262ad3e7e6e89a7
@@ -57,12 +54,16 @@ requirements:
     - pip
     - eigen >=5.0.1
     - fmt >=12.0.0
+    - libboost-devel
     - msgpack-cxx
     - nlohmann_json >=3.12.0
   run:
     - python
     - numpy >=1.20
     - matplotlib-base
+  ignore_run_exports:
+    from_package:
+      - fmt
 
 tests:
   - python:
@@ -70,18 +71,20 @@ tests:
         - CoolProp
         - CoolProp.State
         - CoolProp.tests
-        - if: not match(python, ">=2,<3") or not linux
-          then: CoolProp.Plots
+        - CoolProp.Plots
       pip_check: false
   - script:
       - python -c "import CoolProp; assert CoolProp.__version__ == '${{ version }}'"
       - python -c "from CoolProp.CoolProp import PropsSI; assert abs(PropsSI('T', 'P', 101325, 'Q', 0, 'Water') - 373.1243) < 0.001"
       - python -c "from CoolProp.CoolProp import AbstractState, PT_INPUTS; s = AbstractState('HEOS', 'Water'); s.update(PT_INPUTS, 101325, 300); assert abs(s.rhomass() - 996.5569) < 0.001"
       - python -c "from CoolProp.CoolProp import HAPropsSI; assert 0 < HAPropsSI('W', 'T', 300, 'P', 101325, 'R', 0.5) < 0.1"
+      - python -c "from CoolProp.CoolProp import PropsSI; assert 3000 < PropsSI('C', 'T', 300, 'P', 101325, 'INCOMP::MEG[0.35]') < 4000"
 
 about:
   license: MIT
-  license_file: LICENSE
+  license_file:
+    - LICENSE
+    - THIRD_PARTY_NOTICES.md
   summary: Open-source thermodynamic and transport properties database
   description: |
     Open-source thermodynamic and transport properties database
